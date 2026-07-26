@@ -430,15 +430,6 @@ export function ScoreboardScreen({
             </TouchableOpacity>
           </View>
 
-          {/* ピリオド変更 */}
-          <TouchableOpacity
-            style={styles.btnPeriod}
-            onPress={handlePeriodSwitch}
-          >
-            <Text style={styles.btnTextSmall}>PERIOD</Text>
-            <Text style={styles.btnTextSmall}>NEXT</Text>
-          </TouchableOpacity>
-
           {/* GUEST スコア */}
           <View style={styles.scoreControlGroup}>
             <TouchableOpacity
@@ -468,9 +459,9 @@ export function ScoreboardScreen({
           </View>
         </View>
 
-        {/* Row 3: ファウル＆タイムアウトコントロール */}
+        {/* Row 3: ファウルコントロール */}
         <View style={styles.controlRow}>
-          {/* HOME ファウル＆タイムアウト */}
+          {/* HOME ファウル */}
           <View style={styles.adjusterGroup}>
             <Text style={styles.adjusterLabel}>H.FOUL</Text>
             <TouchableOpacity
@@ -485,9 +476,30 @@ export function ScoreboardScreen({
             >
               <Text style={styles.adjBtnText}>+</Text>
             </TouchableOpacity>
+          </View>
 
-            <View style={styles.divider} />
+          {/* GUEST ファウル */}
+          <View style={styles.adjusterGroup}>
+            <Text style={styles.adjusterLabel}>G.FOUL</Text>
+            <TouchableOpacity
+              style={styles.adjBtn}
+              onPress={() => updateFouls('guest', -1)}
+            >
+              <Text style={styles.adjBtnText}>-</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.adjBtn}
+              onPress={() => updateFouls('guest', 1)}
+            >
+              <Text style={styles.adjBtnText}>+</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
+        {/* Row 4: タイムアウトコントロール */}
+        <View style={styles.controlRow}>
+          {/* HOME タイムアウト */}
+          <View style={styles.adjusterGroup}>
             <Text style={styles.adjusterLabel}>T/O</Text>
             <TouchableOpacity
               style={styles.adjBtn}
@@ -503,24 +515,8 @@ export function ScoreboardScreen({
             </TouchableOpacity>
           </View>
 
-          {/* GUEST ファウル＆タイムアウト */}
+          {/* GUEST タイムアウト */}
           <View style={styles.adjusterGroup}>
-            <Text style={styles.adjusterLabel}>G.FOUL</Text>
-            <TouchableOpacity
-              style={styles.adjBtn}
-              onPress={() => updateFouls('guest', -1)}
-            >
-              <Text style={styles.adjBtnText}>-</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.adjBtn}
-              onPress={() => updateFouls('guest', 1)}
-            >
-              <Text style={styles.adjBtnText}>+</Text>
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
             <Text style={styles.adjusterLabel}>T/O</Text>
             <TouchableOpacity
               style={styles.adjBtn}
@@ -537,7 +533,7 @@ export function ScoreboardScreen({
           </View>
         </View>
 
-        {/* Row 4: システム設定＆終了 */}
+        {/* Row 5: システム設定＆ピリオド変更＆終了 */}
         <View style={styles.controlRow}>
           {isBeforeMatchStarts ? (
             <TouchableOpacity
@@ -549,6 +545,15 @@ export function ScoreboardScreen({
           ) : (
             <View style={styles.flexDummy} />
           )}
+
+          {/* ピリオド変更 */}
+          <TouchableOpacity
+            style={styles.btnPeriod}
+            onPress={handlePeriodSwitch}
+          >
+            <Text style={styles.btnTextSmall}>PERIOD</Text>
+            <Text style={styles.btnTextSmall}>NEXT</Text>
+          </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.btnSystem, styles.btnEndGame]}
