@@ -302,7 +302,7 @@ export function ScoreboardScreen({
           </View>
         </View>
 
-        {/* Row 4: チームファウル＆タイムアウト＆ショットクロック */}
+        {/* Row 4: チームファウル＆ショットクロック */}
         <View style={styles.infoRow}>
           {/* HOMEファウル */}
           <View style={[styles.infoBlock, home.fouls >= 5 && styles.bonusContainer]}>
@@ -338,16 +338,33 @@ export function ScoreboardScreen({
           </View>
         </View>
 
-        {/* タイムアウト表示 */}
-        <View style={styles.timeoutRow}>
-          <Text style={styles.timeoutText}>T/O: {home.timeouts}</Text>
-          <View style={styles.timeoutSpacer} />
-          <Text style={styles.timeoutText}>T/O: {guest.timeouts}</Text>
+        {/* Row 5: タイムアウト */}
+        <View style={styles.infoRow}>
+          {/* HOMEタイムアウト */}
+          <View style={[styles.infoBlock]}>
+            <Text style={styles.infoLabel}>TIMEOUT</Text>
+            <Text style={[styles.infoValue]}>
+              {home.timeouts}
+            </Text>
+          </View>
+
+          {/* GUESTタイムアウト */}
+          <View style={[styles.infoBlock]}>
+            <Text style={styles.infoLabel}>TIMEOUT</Text>
+            <Text style={[styles.infoValue]}>
+              {guest.timeouts}
+            </Text>
+          </View>
         </View>
       </View>
 
       {/* 2. コントローラーパネル (下部) */}
       <View style={styles.controlPanel}>
+
+        <View style={styles.teamNamesRow}>
+          <Text style={styles.controlPanelText}>CONTROL PANEL</Text>
+        </View>
+
         {/* Row 1: タイマー＆ポゼッション＆ショットクロック操作 */}
         <View style={styles.controlRow}>
           <TouchableOpacity
@@ -400,10 +417,11 @@ export function ScoreboardScreen({
           )}
         </View>
 
-        {/* Row 2: スコアコントロール＆ピリオド切替 */}
+        {/* Row 2: スコアコントロール */}
         <View style={styles.controlRow}>
           {/* HOME スコア */}
-          <View style={styles.scoreControlGroup}>
+          <View style={styles.homeScoreControlGroup}>
+            <Text style={styles.controlPanelWhiteText}>HOME SCORE</Text>
             <TouchableOpacity
               style={styles.scoreSubBtn}
               onPress={() => updateScore('home', -1)}
@@ -431,7 +449,8 @@ export function ScoreboardScreen({
           </View>
 
           {/* GUEST スコア */}
-          <View style={styles.scoreControlGroup}>
+          <View style={styles.guestScoreControlGroup}>
+            <Text style={styles.controlPanelWhiteText}>GUEST SCORE</Text>
             <TouchableOpacity
               style={styles.scoreSubBtn}
               onPress={() => updateScore('guest', -1)}
@@ -459,11 +478,11 @@ export function ScoreboardScreen({
           </View>
         </View>
 
-        {/* Row 3: ファウルコントロール */}
+        {/* Row 3: ファウル＆タイムアウトコントロール */}
         <View style={styles.controlRow}>
           {/* HOME ファウル */}
-          <View style={styles.adjusterGroup}>
-            <Text style={styles.adjusterLabel}>H.FOUL</Text>
+          <View style={[styles.homeControlBlock]}>
+            <Text style={styles.adjusterWhiteLabel}>FOUL</Text>
             <TouchableOpacity
               style={styles.adjBtn}
               onPress={() => updateFouls('home', -1)}
@@ -477,30 +496,9 @@ export function ScoreboardScreen({
               <Text style={styles.adjBtnText}>+</Text>
             </TouchableOpacity>
           </View>
-
-          {/* GUEST ファウル */}
-          <View style={styles.adjusterGroup}>
-            <Text style={styles.adjusterLabel}>G.FOUL</Text>
-            <TouchableOpacity
-              style={styles.adjBtn}
-              onPress={() => updateFouls('guest', -1)}
-            >
-              <Text style={styles.adjBtnText}>-</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.adjBtn}
-              onPress={() => updateFouls('guest', 1)}
-            >
-              <Text style={styles.adjBtnText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Row 4: タイムアウトコントロール */}
-        <View style={styles.controlRow}>
           {/* HOME タイムアウト */}
-          <View style={styles.adjusterGroup}>
-            <Text style={styles.adjusterLabel}>T/O</Text>
+          <View style={[styles.homeControlBlock]}>
+            <Text style={styles.adjusterWhiteLabel}>T/O</Text>
             <TouchableOpacity
               style={styles.adjBtn}
               onPress={() => updateTimeouts('home', -1)}
@@ -515,32 +513,49 @@ export function ScoreboardScreen({
             </TouchableOpacity>
           </View>
 
-          {/* GUEST タイムアウト */}
-          <View style={styles.adjusterGroup}>
-            <Text style={styles.adjusterLabel}>T/O</Text>
+          {/* GUEST ファウル */}
+          <View style={[styles.guestControlBlock]}>
+            <Text style={styles.adjusterWhiteLabel}>FOUL</Text>
             <TouchableOpacity
               style={styles.adjBtn}
-              onPress={() => updateTimeouts('guest', -1)}
-            >
+            onPress={() => updateFouls('guest', -1)}
+              >
               <Text style={styles.adjBtnText}>-</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.adjBtn}
-              onPress={() => updateTimeouts('guest', 1)}
-            >
+                onPress={() => updateFouls('guest', 1)}
+              >
+              <Text style={styles.adjBtnText}>+</Text>
+            </TouchableOpacity>
+          </View>
+          {/* GUEST タイムアウト */}
+          <View style={[styles.guestControlBlock]}>
+            <Text style={styles.adjusterWhiteLabel}>T/O</Text>
+            <TouchableOpacity
+              style={styles.adjBtn}
+            onPress={() => updateTimeouts('guest', -1)}
+              >
+              <Text style={styles.adjBtnText}>-</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.adjBtn}
+                onPress={() => updateTimeouts('guest', 1)}
+              >
               <Text style={styles.adjBtnText}>+</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Row 5: システム設定＆ピリオド変更＆終了 */}
+        {/* Row 4: システム設定＆ピリオド変更＆終了 */}
         <View style={styles.controlRow}>
           {isBeforeMatchStarts ? (
             <TouchableOpacity
               style={[styles.btnSystem, styles.btnSettings]}
               onPress={onNavigateToConfig}
             >
-              <Text style={styles.btnSystemText}>CONFIG SETTINGS</Text>
+              <Text style={styles.btnTextSmall}>CONFIG</Text>
+              <Text style={styles.btnTextSmall}>SETTINGS</Text>
             </TouchableOpacity>
           ) : (
             <View style={styles.flexDummy} />
@@ -796,13 +811,51 @@ const styles = StyleSheet.create({
     borderTopColor: '#1f2937',
     paddingTop: 12,
     paddingHorizontal: 6,
-    backgroundColor: '#0d0f14',
+    backgroundColor: '#a1a2a5',
+  },
+  controlPanelText: {
+    fontSize: 14,
+    fontWeight: '900',
+    color: '#4b5563',
+    marginHorizontal: 12,
+  },
+  controlPanelWhiteText: {
+    fontSize: 14,
+    fontWeight: '900',
+    color: '#ebf0f6',
+    marginHorizontal: 12,
   },
   controlRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+  },
+  homeControlBlock: {
+    flexDirection: 'column',
+    gap: 4,
+    flex: 1,
+    backgroundColor: '#b2646b',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    marginHorizontal: 4,
+  },
+  guestControlBlock: {
+    flexDirection: 'column',
+    gap: 4,
+    flex: 1,
+    backgroundColor: '#4c6197',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    marginHorizontal: 4,
   },
   btn: {
     flex: 1,
@@ -837,33 +890,49 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
   },
-  scoreControlGroup: {
-    flex: 3,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginHorizontal: 3,
+  homeScoreControlGroup: {
+    flexDirection: 'column',
+    gap: 4,
+    flex: 1,
+    backgroundColor: '#b2646b',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    marginHorizontal: 4,
+  },
+  guestScoreControlGroup: {
+    flexDirection: 'column',
+    gap: 4,
+    flex: 1,
+    backgroundColor: '#4c6197',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    marginHorizontal: 4,
   },
   scoreSubBtn: {
     backgroundColor: '#1e293b',
-    flex: 1,
-    height: 38,
-    borderRadius: 6,
+    width: 32,
+    height: 32,
+    borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 3,
-    borderWidth: 1,
-    borderColor: '#334155',
+    marginHorizontal: 2,
   },
   scoreAddBtn: {
-    backgroundColor: '#1e1b4b',
-    flex: 1.2,
-    height: 38,
-    borderRadius: 6,
+    backgroundColor: '#1e293b',
+    width: 32,
+    height: 32,
+    borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 3,
-    borderWidth: 1,
-    borderColor: '#312e81',
+    marginHorizontal: 2,
   },
   controlBtnText: {
     color: '#ffffff',
@@ -894,14 +963,20 @@ const styles = StyleSheet.create({
     borderColor: '#1f2937',
   },
   adjusterLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#9ca3af',
     marginRight: 6,
   },
+  adjusterWhiteLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#f8f9fb',
+    marginRight: 6,
+  },
   adjBtn: {
-    width: 24,
-    height: 24,
+    width: 32,
+    height: 32,
     backgroundColor: '#1f2937',
     borderRadius: 4,
     justifyContent: 'center',
