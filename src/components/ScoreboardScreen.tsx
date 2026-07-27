@@ -242,8 +242,16 @@ export function ScoreboardScreen({
           </Text>
         </View>
 
-        {/* Row 2: ポゼッション＆メインタイマー */}
+        {/* Row 2: ポゼッション＆メインタイマー＆タイムアウト回数 */}
         <View style={styles.timerRow}>
+          {/* HOMEタイムアウト */}
+          <View style={[styles.infoBlock]}>
+            <Text style={styles.infoLabel}>TIMEOUT</Text>
+            <Text style={[styles.infoValue]}>
+              {home.timeouts}
+            </Text>
+          </View>
+          
           <TouchableOpacity
             style={styles.possessionButton}
             onPress={() => onUpdateState({ possession: 'home' })}
@@ -282,6 +290,14 @@ export function ScoreboardScreen({
               ▶
             </Text>
           </TouchableOpacity>
+
+          {/* GUESTタイムアウト */}
+          <View style={[styles.infoBlock]}>
+            <Text style={styles.infoLabel}>TIMEOUT</Text>
+            <Text style={[styles.infoValue]}>
+              {guest.timeouts}
+            </Text>
+          </View>
         </View>
 
         {/* Row 3: スコア＆ピリオド */}
@@ -335,25 +351,6 @@ export function ScoreboardScreen({
               {guest.fouls}
             </Text>
             {guest.fouls >= 5 && <Text style={styles.bonusLabel}>BONUS</Text>}
-          </View>
-        </View>
-
-        {/* Row 5: タイムアウト */}
-        <View style={styles.infoRow}>
-          {/* HOMEタイムアウト */}
-          <View style={[styles.infoBlock]}>
-            <Text style={styles.infoLabel}>TIMEOUT</Text>
-            <Text style={[styles.infoValue]}>
-              {home.timeouts}
-            </Text>
-          </View>
-
-          {/* GUESTタイムアウト */}
-          <View style={[styles.infoBlock]}>
-            <Text style={styles.infoLabel}>TIMEOUT</Text>
-            <Text style={[styles.infoValue]}>
-              {guest.timeouts}
-            </Text>
           </View>
         </View>
       </View>
