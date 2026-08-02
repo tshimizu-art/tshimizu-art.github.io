@@ -9,6 +9,7 @@ import { GameState } from '../types';
 import { useBasketballTimer } from '../hooks/useBasketballTimer';
 import { useShotClock } from '../hooks/useShotClock';
 import { formatBasketballTime } from '../utils/formatBasketballTime';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface ScoreboardScreenProps {
   gameState: GameState;
@@ -23,6 +24,7 @@ export function ScoreboardScreen({
   onNavigateToConfig,
   onNavigateToResult,
 }: ScoreboardScreenProps) {
+  const { t } = useLanguage();
   const { config, currentPeriod, possession, home, guest, periodScores } = gameState;
 
   // Web Audio API によるブザー音合成
@@ -83,17 +85,35 @@ export function ScoreboardScreen({
   };
 
   const recordPeriodScore = () => {
-    // すでに記録済みのピリオドは重複させない
     const label = getPeriodLabel(currentPeriod);
     const exists = periodScores.some((ps) => ps.periodLabel === label);
     if (!exists) {
+      const prevHomeTotal = periodScores.reduce((sum, ps) => sum + ps.homeScore, 0);
+      const prevGuestTotal = periodScores.reduce((sum, ps) => sum + ps.guestScore, 0);
       const newRecord = {
         periodLabel: label,
-        homeScore: home.score,
-        guestScore: guest.score,
+        homeScore: Math.max(0, home.score - prevHomeTotal),
+        guestScore: Math.max(0, guest.score - prevGuestTotal),
       };
       onUpdateState({
         periodScores: [...periodScores, newRecord],
+      });
+    } else {
+      const otherScores = periodScores.filter((ps) => ps.periodLabel !== label);
+      const prevHomeTotal = otherScores.reduce((sum, ps) => sum + ps.homeScore, 0);
+      const prevGuestTotal = otherScores.reduce((sum, ps) => sum + ps.guestScore, 0);
+      const updatedScores = periodScores.map((ps) => {
+        if (ps.periodLabel === label) {
+          return {
+            periodLabel: label,
+            homeScore: Math.max(0, home.score - prevHomeTotal),
+            guestScore: Math.max(0, guest.score - prevGuestTotal),
+          };
+        }
+        return ps;
+      });
+      onUpdateState({
+        periodScores: updatedScores,
       });
     }
   };
@@ -204,7 +224,7 @@ export function ScoreboardScreen({
 
   // 試合終了確認
   const handleEndGame = () => {
-    const confirmed = window.confirm('Are you sure you want to end this game and view the results?');
+    const confirmed = window.confirm(t('scoreboard.endGameConfirm'));
     if (confirmed) {
       mainTimer.stop();
       recordPeriodScore();
@@ -236,7 +256,7 @@ export function ScoreboardScreen({
           <Text style={styles.teamNameText} numberOfLines={1}>
             {config.homeName}
           </Text>
-          <Text style={styles.vsText}>VS</Text>
+          <Text style={styles.vsText}>{t('scoreboard.vs')}</Text>
           <Text style={styles.teamNameText} numberOfLines={1}>
             {config.guestName}
           </Text>
@@ -246,7 +266,7 @@ export function ScoreboardScreen({
         <View style={styles.timerRow}>
           {/* HOMEタイムアウト */}
           <View style={[styles.infoBlock]}>
-            <Text style={styles.infoLabel}>TIMEOUT</Text>
+            <Text style={styles.infoLabel}>{t('scoreboard.timeout')}</Text>
             <Text style={[styles.infoValue]}>
               {home.timeouts}
             </Text>
@@ -293,7 +313,7 @@ export function ScoreboardScreen({
 
           {/* GUESTタイムアウト */}
           <View style={[styles.infoBlock]}>
-            <Text style={styles.infoLabel}>TIMEOUT</Text>
+            <Text style={styles.infoLabel}>{t('scoreboard.timeout')}</Text>
             <Text style={[styles.infoValue]}>
               {guest.timeouts}
             </Text>
@@ -307,7 +327,7 @@ export function ScoreboardScreen({
           </View>
 
           <View style={styles.periodBlock}>
-            <Text style={styles.periodLabelText}>PERIOD</Text>
+            <Text style={styles.periodLabelText}>{t('scoreboard.period')}</Text>
             <Text style={styles.periodValueText}>
               {getPeriodLabel(currentPeriod)}
             </Text>
@@ -322,17 +342,17 @@ export function ScoreboardScreen({
         <View style={styles.infoRow}>
           {/* HOMEファウル */}
           <View style={[styles.infoBlock, home.fouls >= 5 && styles.bonusContainer]}>
-            <Text style={styles.infoLabel}>FOULS</Text>
+            <Text style={styles.infoLabel}>{t('scoreboard.fouls')}</Text>
             <Text style={[styles.infoValue, home.fouls >= 5 && styles.bonusValue]}>
               {home.fouls}
             </Text>
-            {home.fouls >= 5 && <Text style={styles.bonusLabel}>BONUS</Text>}
+            {home.fouls >= 5 && <Text style={styles.bonusLabel}>{t('scoreboard.bonus')}</Text>}
           </View>
 
           {/* ショットクロック */}
           {config.shotClockEnabled && (
             <View style={styles.shotClockBlock}>
-              <Text style={styles.infoLabel}>SHOT CLOCK</Text>
+              <Text style={styles.infoLabel}>{t('scoreboard.shotClock')}</Text>
               <Text
                 style={[
                   styles.shotClockValue,
@@ -346,11 +366,11 @@ export function ScoreboardScreen({
 
           {/* GUESTファウル */}
           <View style={[styles.infoBlock, guest.fouls >= 5 && styles.bonusContainer]}>
-            <Text style={styles.infoLabel}>FOULS</Text>
+            <Text style={styles.infoLabel}>{t('scoreboard.fouls')}</Text>
             <Text style={[styles.infoValue, guest.fouls >= 5 && styles.bonusValue]}>
               {guest.fouls}
             </Text>
-            {guest.fouls >= 5 && <Text style={styles.bonusLabel}>BONUS</Text>}
+            {guest.fouls >= 5 && <Text style={styles.bonusLabel}>{t('scoreboard.bonus')}</Text>}
           </View>
         </View>
       </View>
@@ -359,7 +379,7 @@ export function ScoreboardScreen({
       <View style={styles.controlPanel}>
 
         <View style={styles.teamNamesRow}>
-          <Text style={styles.controlPanelText}>CONTROL PANEL</Text>
+          <Text style={styles.controlPanelText}>{t('scoreboard.controlPanel')}</Text>
         </View>
 
         {/* Row 1: タイマー＆ポゼッション＆ショットクロック操作 */}
@@ -377,7 +397,7 @@ export function ScoreboardScreen({
               })
             }
           >
-            <Text style={styles.btnTextSmall}>POSS</Text>
+            <Text style={styles.btnTextSmall}>{t('scoreboard.poss')}</Text>
           </TouchableOpacity>
 
           {mainTimer.isRunning ? (
@@ -385,14 +405,14 @@ export function ScoreboardScreen({
               style={[styles.btn, styles.btnStop]}
               onPress={mainTimer.stop}
             >
-              <Text style={styles.btnText}>STOP</Text>
+              <Text style={styles.btnText}>{t('scoreboard.stop')}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
               style={[styles.btn, styles.btnStart]}
               onPress={handleStartTimer}
             >
-              <Text style={styles.btnText}>START</Text>
+              <Text style={styles.btnText}>{t('scoreboard.start')}</Text>
             </TouchableOpacity>
           )}
 
@@ -418,7 +438,7 @@ export function ScoreboardScreen({
         <View style={styles.controlRow}>
           {/* HOME スコア */}
           <View style={styles.homeScoreControlGroup}>
-            <Text style={styles.controlPanelWhiteText}>HOME SCORE</Text>
+            <Text style={styles.controlPanelWhiteText}>{t('scoreboard.homeScore')}</Text>
             <TouchableOpacity
               style={styles.scoreSubBtn}
               onPress={() => updateScore('home', -1)}
@@ -447,7 +467,7 @@ export function ScoreboardScreen({
 
           {/* GUEST スコア */}
           <View style={styles.guestScoreControlGroup}>
-            <Text style={styles.controlPanelWhiteText}>GUEST SCORE</Text>
+            <Text style={styles.controlPanelWhiteText}>{t('scoreboard.guestScore')}</Text>
             <TouchableOpacity
               style={styles.scoreSubBtn}
               onPress={() => updateScore('guest', -1)}
@@ -479,7 +499,7 @@ export function ScoreboardScreen({
         <View style={styles.controlRow}>
           {/* HOME ファウル */}
           <View style={[styles.homeControlBlock]}>
-            <Text style={styles.adjusterWhiteLabel}>FOUL</Text>
+            <Text style={styles.adjusterWhiteLabel}>{t('scoreboard.foul')}</Text>
             <TouchableOpacity
               style={styles.adjBtn}
               onPress={() => updateFouls('home', -1)}
@@ -495,7 +515,7 @@ export function ScoreboardScreen({
           </View>
           {/* HOME タイムアウト */}
           <View style={[styles.homeControlBlock]}>
-            <Text style={styles.adjusterWhiteLabel}>T/O</Text>
+            <Text style={styles.adjusterWhiteLabel}>{t('scoreboard.to')}</Text>
             <TouchableOpacity
               style={styles.adjBtn}
               onPress={() => updateTimeouts('home', -1)}
@@ -512,7 +532,7 @@ export function ScoreboardScreen({
 
           {/* GUEST ファウル */}
           <View style={[styles.guestControlBlock]}>
-            <Text style={styles.adjusterWhiteLabel}>FOUL</Text>
+            <Text style={styles.adjusterWhiteLabel}>{t('scoreboard.foul')}</Text>
             <TouchableOpacity
               style={styles.adjBtn}
             onPress={() => updateFouls('guest', -1)}
@@ -528,7 +548,7 @@ export function ScoreboardScreen({
           </View>
           {/* GUEST タイムアウト */}
           <View style={[styles.guestControlBlock]}>
-            <Text style={styles.adjusterWhiteLabel}>T/O</Text>
+            <Text style={styles.adjusterWhiteLabel}>{t('scoreboard.to')}</Text>
             <TouchableOpacity
               style={styles.adjBtn}
             onPress={() => updateTimeouts('guest', -1)}
@@ -551,8 +571,7 @@ export function ScoreboardScreen({
               style={[styles.btnSystem, styles.btnSettings]}
               onPress={onNavigateToConfig}
             >
-              <Text style={styles.btnTextSmall}>CONFIG</Text>
-              <Text style={styles.btnTextSmall}>SETTINGS</Text>
+              <Text style={styles.btnTextSmall}>{t('scoreboard.configSettings')}</Text>
             </TouchableOpacity>
           ) : (
             <View style={styles.flexDummy} />
@@ -563,15 +582,14 @@ export function ScoreboardScreen({
             style={styles.btnPeriod}
             onPress={handlePeriodSwitch}
           >
-            <Text style={styles.btnTextSmall}>PERIOD</Text>
-            <Text style={styles.btnTextSmall}>NEXT</Text>
+            <Text style={styles.btnTextSmall}>{t('scoreboard.periodNext')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.btnSystem, styles.btnEndGame]}
             onPress={handleEndGame}
           >
-            <Text style={styles.btnSystemText}>END GAME</Text>
+            <Text style={styles.btnSystemText}>{t('scoreboard.endGame')}</Text>
           </TouchableOpacity>
         </View>
       </View>

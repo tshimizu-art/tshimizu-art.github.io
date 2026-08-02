@@ -4,6 +4,7 @@ import { GameState } from './types';
 import { ConfigScreen } from './components/ConfigScreen';
 import { ScoreboardScreen } from './components/ScoreboardScreen';
 import { ResultScreen } from './components/ResultScreen';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 const STORAGE_KEY = 'basketball_scoreboard_state_v1';
 
@@ -112,10 +113,12 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#050608" />
-      <View style={styles.container}>{content}</View>
-    </SafeAreaView>
+    <LanguageProvider>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="light-content" backgroundColor="#050608" />
+        <View style={styles.container}>{content}</View>
+      </SafeAreaView>
+    </LanguageProvider>
   );
 }
 
