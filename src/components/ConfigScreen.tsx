@@ -8,12 +8,14 @@ import {
   StyleSheet,
 } from 'react-native';
 import { GameConfig } from '../types';
+import { useLanguage, Language } from '../contexts/LanguageContext';
 
 interface ConfigScreenProps {
   onSave: (config: GameConfig) => void;
 }
 
 export function ConfigScreen({ onSave }: ConfigScreenProps) {
+  const { language, setLanguage, t } = useLanguage();
   const [homeName, setHomeName] = useState('HOME');
   const [guestName, setGuestName] = useState('GUEST');
   const [periodCount, setPeriodCount] = useState(4);
@@ -34,30 +36,56 @@ export function ConfigScreen({ onSave }: ConfigScreenProps) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>BASKETBALL</Text>
-      <Text style={styles.subtitle}>Digital Scoreboard Config</Text>
+      <Text style={styles.title}>{t('config.title')}</Text>
+      <Text style={styles.subtitle}>{t('config.subtitle')}</Text>
 
       <View style={styles.card}>
+        {/* 言語設定 */}
+        <View style={styles.settingRow}>
+          <Text style={styles.settingLabel}>{t('config.language')}</Text>
+          <View style={styles.buttonGroup}>
+            {(['ja', 'en'] as Language[]).map((lang) => (
+              <TouchableOpacity
+                key={lang}
+                style={[
+                  styles.toggleButton,
+                  language === lang && styles.toggleButtonActive,
+                ]}
+                onPress={() => setLanguage(lang)}
+              >
+                <Text
+                  style={[
+                    styles.toggleButtonText,
+                    language === lang && styles.toggleButtonTextActive,
+                  ]}
+                >
+                  {lang === 'ja' ? '日本語' : 'English'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
         {/* チーム名入力 */}
         <View style={styles.row}>
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>HOME TEAM</Text>
+            <Text style={styles.label}>{t('config.homeTeam')}</Text>
             <TextInput
               style={styles.input}
               value={homeName}
               onChangeText={setHomeName}
-              placeholder="HOME"
+              placeholder={t('config.homePlaceholder')}
               placeholderTextColor="#555"
               maxLength={12}
             />
           </View>
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>GUEST TEAM</Text>
+            <Text style={styles.label}>{t('config.guestTeam')}</Text>
             <TextInput
               style={styles.input}
               value={guestName}
               onChangeText={setGuestName}
-              placeholder="GUEST"
+              placeholder={t('config.guestPlaceholder')}
               placeholderTextColor="#555"
               maxLength={12}
             />
@@ -66,7 +94,7 @@ export function ConfigScreen({ onSave }: ConfigScreenProps) {
 
         {/* ピリオド数設定 */}
         <View style={styles.settingRow}>
-          <Text style={styles.settingLabel}>Period Count</Text>
+          <Text style={styles.settingLabel}>{t('config.periodCount')}</Text>
           <View style={styles.buttonGroup}>
             {[1, 2, 3, 4].map((num) => (
               <TouchableOpacity
@@ -92,7 +120,7 @@ export function ConfigScreen({ onSave }: ConfigScreenProps) {
 
         {/* ピリオド時間設定 */}
         <View style={styles.settingRow}>
-          <Text style={styles.settingLabel}>Period Duration</Text>
+          <Text style={styles.settingLabel}>{t('config.periodDuration')}</Text>
           <View style={styles.buttonGroup}>
             {[5, 8, 10, 12, 20].map((mins) => (
               <TouchableOpacity
@@ -118,7 +146,7 @@ export function ConfigScreen({ onSave }: ConfigScreenProps) {
 
         {/* ショットクロック切り替え */}
         <View style={styles.switchRow}>
-          <Text style={styles.settingLabel}>Shot Clock (24s / 14s)</Text>
+          <Text style={styles.settingLabel}>{t('config.shotClock')}</Text>
           <Switch
             value={shotClockEnabled}
             onValueChange={setShotClockEnabled}
@@ -129,7 +157,7 @@ export function ConfigScreen({ onSave }: ConfigScreenProps) {
 
         {/* オーバータイム設定 */}
         <View style={styles.switchRow}>
-          <Text style={styles.settingLabel}>Overtime (OT)</Text>
+          <Text style={styles.settingLabel}>{t('config.overtime')}</Text>
           <Switch
             value={overtimeEnabled}
             onValueChange={setOvertimeEnabled}
@@ -140,7 +168,7 @@ export function ConfigScreen({ onSave }: ConfigScreenProps) {
       </View>
 
       <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-        <Text style={styles.saveButtonText}>START MATCH</Text>
+        <Text style={styles.saveButtonText}>{t('config.startMatch')}</Text>
       </TouchableOpacity>
     </View>
   );

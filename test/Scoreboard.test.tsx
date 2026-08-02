@@ -164,4 +164,67 @@ describe('Basketball Scoreboard App', () => {
     // 10分から24秒引かれて 09:36 になっていることを確認
     expect(screen.getByText('09:36')).toBeInTheDocument();
   });
+
+  it('設定画面で日本語を選択した際、表示文字列が日本語に切り替わること', () => {
+    render(<App />);
+
+    // 初期状態（英語）
+    expect(screen.getByText('Digital Scoreboard Config')).toBeInTheDocument();
+
+    // 「日本語」ボタンをクリック
+    const jaBtn = screen.getByText('日本語');
+    fireEvent.click(jaBtn);
+
+    // 日本語表示に切り替わったことを確認
+    expect(screen.getByText('デジタルスコアボード設定')).toBeInTheDocument();
+    expect(screen.getByText('ホームチーム')).toBeInTheDocument();
+    expect(screen.getByText('アウェイチーム')).toBeInTheDocument();
+
+    // 試合開始ボタンが「試合開始」になっていることを確認してクリック
+    const startBtn = screen.getByText('試合開始');
+    fireEvent.click(startBtn);
+
+    // スコアボード画面でも日本語表記（「タイムアウト」「コントロールパネル」等）になっていることを確認
+    expect(screen.getAllByText('タイムアウト').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('コントロールパネル')).toBeInTheDocument();
+    expect(screen.getByText('試合終了')).toBeInTheDocument();
+  });
+
+  it('試合結果画面のピリオド別スコアが各ピリオド単体の得点数として記録されること', () => {
+    render(<App />);
+
+    // 試合開始
+    fireEvent.click(screen.getByText('START MATCH'));
+
+    // 1Q: HOMEに3点加算 (3 - 0)
+    const homeAdd3 = screen.getAllByText('+3')[0];
+    fireEvent.click(homeAdd3);
+
+    // 2Qへ移動
+    const periodNextBtn = screen.getByText('PERIOD NEXT');
+    fireEvent.click(periodNextBtn);
+
+    // 2Q: HOMEに2点加算 (+2)、GUESTに3点加算 (+3) -> 累積合計 HOME: 5, GUEST: 3 (2Q単体得点 HOME: 2, GUEST: 3)
+    const homeAdd2 = screen.getAllByText('+2')[0];
+    const guestAdd3 = screen.getAllByText('+3')[1];
+    fireEvent.click(homeAdd2);
+    fireEvent.click(guestAdd3);
+
+    // 試合終了
+    const endGameBtn = screen.getByText('END GAME');
+    fireEvent.click(endGameBtn);
+
+    // 最終スコアが HOME: 5 であること
+    expect(screen.getByText('5')).toBeInTheDocument();
+
+    // 1Q の行: 1Q / 3 / 0
+    expect(screen.getByText('1Q')).toBeInTheDocument();
+    // 2Q の行: 2Q / 2 / 3 (累積の 5 / 3 ではなく単体得点 2 / 3 になっていること)
+    expect(screen.getByText('2Q')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+
+    // 「3」はGUEST最終スコア、1Q HOME得点、2Q GUEST得点の計3箇所に存在すること
+    const threes = screen.getAllByText('3');
+    expect(threes.length).toBe(3);
+  });
 });
